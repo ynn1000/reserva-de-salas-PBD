@@ -1,5 +1,8 @@
 package PBD.api.espaco;
 
+import lombok.Data;
+
+@Data
 public class Espaco {
     private Integer id_espaco;
     private String nome;

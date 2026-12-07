@@ -1,9 +1,11 @@
 package PBD.api.reserva;
 
 import java.time.LocalDate;
+import lombok.Data;
 
+@Data
 public class Reserva {
-    private String id_reserva;
+    private Integer id_reserva;
     private LocalDate data_reserva;
     private String tipo_reserva;
     private String finalidade;
