@@ -21,6 +21,10 @@ public class EquipamentoService {
         return repo.findAll();
     }
 
+    public List<Equipamento> findByEspaco(Integer idEspaco) {
+        return repo.findByEspaco(idEspaco);
+    }
+
     public Equipamento createEquipamento(EquipamentoCreateDTO dto) {
         return repo.postEquipamento(dto);
     }

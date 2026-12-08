@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from './api'
 import { RESOURCE_DEFINITIONS } from './api'
-import type { Disciplina, Espaco, Horario, Reserva, ResourceKey, ResourceRow, Usuario } from './api'
+import type { Disciplina, Equipamento, Espaco, Horario, Reserva, ResourceKey, ResourceRow, Usuario } from './api'
 import './App.css'
 
 type Section = 'calendario' | ResourceKey
@@ -59,6 +59,9 @@ function App() {
   const [horarios, setHorarios] = useState<Horario[]>([])
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
   const [disciplinas, setDisciplinas] = useState<Disciplina[]>([])
+  const [equipamentosEspaco, setEquipamentosEspaco] = useState<Equipamento[]>([])
+  const [equipamentosLoading, setEquipamentosLoading] = useState(false)
+  const [equipamentosError, setEquipamentosError] = useState('')
   const [activeSection, setActiveSection] = useState<Section>('calendario')
   const [resourceRows, setResourceRows] = useState<ResourceRow[]>([])
   const [resourceLoading, setResourceLoading] = useState(true)
@@ -217,6 +220,38 @@ function App() {
     }
   }, [activeSection])
 
+  useEffect(() => {
+    if (!activeReserva) {
+      setEquipamentosEspaco([])
+      setEquipamentosLoading(false)
+      setEquipamentosError('')
+      return
+    }
+
+    let active = true
+    setEquipamentosLoading(true)
+    setEquipamentosEspaco([])
+    setEquipamentosError('')
+
+    void api.listEquipamentosPorEspaco(activeReserva.id_espaco)
+      .then((equipamentos) => {
+        if (active) setEquipamentosEspaco(equipamentos)
+      })
+      .catch((loadError: unknown) => {
+        if (active) {
+          console.error('Não foi possível carregar os equipamentos do espaço.', loadError)
+          setEquipamentosError('Não foi possível carregar os equipamentos do espaço.')
+        }
+      })
+      .finally(() => {
+        if (active) setEquipamentosLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [activeReserva])
+
   const filteredReservas = reservas
 
   const reservasPorData = useMemo(() => {
@@ -239,6 +274,7 @@ function App() {
   function startCreate(date = selectedDate || todayKey) {
     setSelectedDate(date)
     setActiveReserva(null)
+    setError('')
     setShowForm(true)
   }
 
@@ -632,6 +668,28 @@ function App() {
                 <div><dt>Tipo</dt><dd>{activeReserva.tipo_reserva}</dd></div>
                 <div><dt>Status</dt><dd>{activeReserva.status}</dd></div>
                 {activeReserva.finalidade && <div><dt>Finalidade</dt><dd>{activeReserva.finalidade}</dd></div>}
+                <div className="equipment-detail">
+                  <dt>Equipamentos disponíveis</dt>
+                  <dd>
+                    {equipamentosLoading ? (
+                      'Carregando...'
+                    ) : equipamentosEspaco.length > 0 ? (
+                      <ul className="equipment-list">
+                        {equipamentosEspaco.map((equipamento) => (
+                          <li key={equipamento.id_equipamento}>
+                            <span>{equipamento.nome}</span>
+                            <strong>{equipamento.quantidade}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      'Nenhum equipamento cadastrado'
+                    )}
+                    {equipamentosError && (
+                      <span className="equipment-error">{equipamentosError}</span>
+                    )}
+                  </dd>
+                </div>
               </dl>
               {error && <p className="form-note" role="alert">{error}</p>}
               <div className="modal-actions">

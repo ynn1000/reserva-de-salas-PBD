@@ -19,6 +19,11 @@ public class EquipamentoController {
         return service.findAll();
     }
 
+    @GetMapping("/espaco/{idEspaco}")
+    public List<Equipamento> getByEspaco(@PathVariable Integer idEspaco) {
+        return service.findByEspaco(idEspaco);
+    }
+
     @GetMapping("/{id}")
     public Optional<Equipamento> getEquipamento(@PathVariable Integer id) {
         return service.findById(id);

@@ -630,6 +630,40 @@
   margin-top: 22px;
 }
 
+.reservation-details > .equipment-detail {
+  align-items: start;
+}
+
+.equipment-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipment-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 240px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: #f5f7fa;
+}
+
+.equipment-list strong {
+  color: #536178;
+  font-size: 12px;
+}
+
+.equipment-error {
+  display: block;
+  margin-top: 6px;
+  color: #9b2c2c;
+  font-size: 12px;
+}
+
 @media (max-width: 900px) {
   .topbar {
     overflow-x: hidden;

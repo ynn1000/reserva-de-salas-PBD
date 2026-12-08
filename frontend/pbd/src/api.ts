@@ -36,6 +36,13 @@ export interface Disciplina {
   nome: string
 }
 
+export interface Equipamento {
+  id_equipamento: number
+  nome: string
+  quantidade: number
+  id_espaco: number
+}
+
 export interface ReservaInput {
   data_reserva: string
   tipo_reserva: string
@@ -188,6 +195,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   listReservas: () => request<Reserva[]>('/reserva'),
   listEspacos: () => request<Espaco[]>('/espaco'),
+  listEquipamentosPorEspaco: (idEspaco: number) =>
+    request<Equipamento[]>(`/equipamento/espaco/${idEspaco}`),
   listHorarios: () => request<Horario[]>('/horario'),
   listUsuarios: () => request<Usuario[]>('/usuario'),
   listDisciplinas: () => request<Disciplina[]>('/disciplina'),

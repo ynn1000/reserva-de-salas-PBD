@@ -42,6 +42,29 @@ public class EquipamentoRepository {
                 .list();
     }
 
+    public List<Equipamento> findByEspaco(Integer idEspaco) {
+        return jdbc.sql("""
+                SELECT eq.id_equipamento,
+                       eq.nome,
+                       eq.quantidade,
+                       eq.id_espaco
+                FROM equipamento eq
+                INNER JOIN espaco es ON es.id_espaco = eq.id_espaco
+                WHERE es.id_espaco = :idEspaco
+                ORDER BY eq.nome
+                """)
+                .param("idEspaco", idEspaco)
+                .query((rs, rowNum) -> {
+                    Equipamento equipamento = new Equipamento();
+                    equipamento.setId_equipamento(rs.getInt("id_equipamento"));
+                    equipamento.setNome(rs.getString("nome"));
+                    equipamento.setQuantidade(rs.getInt("quantidade"));
+                    equipamento.setId_espaco(rs.getInt("id_espaco"));
+                    return equipamento;
+                })
+                .list();
+    }
+
     public Equipamento postEquipamento(EquipamentoCreateDTO dto) {
         return jdbc.sql("""
                 INSERT INTO equipamento (nome, quantidade, id_espaco)
